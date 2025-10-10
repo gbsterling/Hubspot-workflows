@@ -255,24 +255,22 @@ if (!decided && companyId) {
 } else if (!decided) {
   steps.push('tier5:skipped (no primary_company_id)');
 }    
+// ===================== FINALIZER (no in-code write) =====================
+out.decided_persona = decided || '';
+out.current_persona = currentPersona || '';
+out.source = source || '';
+out.should_update = decided && decided !== currentPersona ? 'true' : 'false';
+out.no_decision = decided ? 'false' : 'true';
 
-    // ===== WRITE (only if changed) =====
-    if (decided && decided !== currentPersona) {
-      await hs.crm.objects.basicApi.update('contacts', contactId, { properties: { customer_persona: decided } });
-      out.changed = 'true';
-    }
-
-    out.decided_persona = decided || '';
-    out.source          = source || '';
-    return callback({
-      outputFields: {
-        ...out,
-        debug_log: steps.join(' | ')
-      }
-    });
-
-  } catch (err) {
-    const msg = err?.response?.body?.message || err.message || String(err);
-    return callback({ error: msg, debug_log: steps.join(' | ') });
+return callback({
+  outputFields: {
+    ...out,
+    debug_log: steps.join(' | ')
   }
-};
+});
+
+} catch (err) {
+  const msg = err?.response?.body?.message || err.message || String(err);
+  return callback({ error: msg, debug_log: steps.join(' | ') });
+}
+}; // closes: exports.main = async (event, callback) => { ...
